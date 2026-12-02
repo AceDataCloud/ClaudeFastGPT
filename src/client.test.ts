@@ -31,6 +31,15 @@ test('token count uses the count endpoint without generation fields', async () =
   expect(mock).toHaveBeenCalledTimes(1);
 });
 
+test('omitted optional inputs receive defaults when the host does not apply schema defaults', async () => {
+  const mock = vi.fn().mockResolvedValueOnce(Response.json(message)).mockResolvedValueOnce(Response.json({ input_tokens: 11 }));
+  vi.stubGlobal('fetch', mock);
+  await expect(createMessage({ prompt: 'Hello', confirmed: true }, 'fixture-key')).resolves.toMatchObject({ requestedModel: 'claude-sonnet-4-6' });
+  await expect(countTokens({ prompt: 'Hello' }, 'fixture-key')).resolves.toMatchObject({ requestedModel: 'claude-sonnet-4-6', inputTokens: 11 });
+  expect(JSON.parse(mock.mock.calls[0]![1].body)).toEqual({ model: 'claude-sonnet-4-6', messages: [{ role: 'user', content: 'Hello' }], max_tokens: 1024, stream: false });
+  expect(JSON.parse(mock.mock.calls[1]![1].body)).toEqual({ model: 'claude-sonnet-4-6', messages: [{ role: 'user', content: 'Hello' }] });
+});
+
 test('key, model, input limits and confirmation fail before a request', async () => {
   const mock = vi.fn(); vi.stubGlobal('fetch', mock);
   await expect(createMessage({ ...input, confirmed: false }, 'fixture-key')).rejects.toThrow('Confirm');
