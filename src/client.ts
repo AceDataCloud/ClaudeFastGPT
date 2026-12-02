@@ -1,5 +1,5 @@
-export type PromptInput = { model: string; prompt: string; system: string };
-export type MessageInput = PromptInput & { maxOutputTokens: number; confirmed: boolean };
+export type PromptInput = { model?: string; prompt: string; system?: string };
+export type MessageInput = PromptInput & { maxOutputTokens?: number; confirmed?: boolean };
 export type MessageOutput = {
   answer: string;
   requestedModel: string;
@@ -22,9 +22,10 @@ function tokenCount(value: unknown): number | null {
 function validate(input: PromptInput, apiKey: string): { model: string; prompt: string; system: string; key: string } {
   const key = apiKey.trim();
   if (!key || /^Bearer\s/i.test(key)) throw new Error('Enter the application API key without the Bearer prefix.');
-  const model = input.model.trim();
-  const prompt = input.prompt.trim();
-  const system = input.system.trim();
+  if (input.system != null && typeof input.system !== 'string') throw new Error('Enter system text up to 4000 characters.');
+  const model = input.model == null ? 'claude-sonnet-4-6' : typeof input.model === 'string' ? input.model.trim() : '';
+  const prompt = typeof input.prompt === 'string' ? input.prompt.trim() : '';
+  const system = (input.system ?? '').trim();
   if (!/^claude-[A-Za-z0-9][A-Za-z0-9:._-]{0,120}$/.test(model)) throw new Error('Enter a valid Claude model name.');
   if (!prompt || prompt.length > 8000) throw new Error('Enter text up to 8000 characters.');
   if (system.length > 4000) throw new Error('Enter system text up to 4000 characters.');
@@ -58,14 +59,15 @@ async function post(path: string, key: string, payload: unknown): Promise<{ body
 
 export async function createMessage(input: MessageInput, apiKey: string): Promise<MessageOutput> {
   const { model, prompt, system, key } = validate(input, apiKey);
-  if (!Number.isInteger(input.maxOutputTokens) || input.maxOutputTokens < 1 || input.maxOutputTokens > 4096) {
+  const maxOutputTokens = input.maxOutputTokens ?? 1024;
+  if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 1 || maxOutputTokens > 4096) {
     throw new Error('Set the output token limit between 1 and 4096.');
   }
   if (input.confirmed !== true) throw new Error('Confirm the billable request before running this tool.');
   const { body, traceId } = await post('/v1/messages', key, {
     model,
     messages: [{ role: 'user', content: prompt }],
-    max_tokens: input.maxOutputTokens,
+    max_tokens: maxOutputTokens,
     stream: false,
     ...(system ? { system } : {})
   });

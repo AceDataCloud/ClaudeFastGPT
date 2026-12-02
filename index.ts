@@ -41,10 +41,10 @@ const count = createToolHandler({
 });
 export default defineToolSet({
   manifest: {
-    pluginId: 'acedataClaude', version: '0.1.0',
+    pluginId: 'acedataClaude', version: '0.1.1',
     name: { en: 'Ace Data Cloud Claude Messages', 'zh-CN': 'Ace Data Cloud Claude 消息' },
     description: { en: 'Count input tokens or send one confirmed Claude text message with an Ace application key.', 'zh-CN': '使用 Ace 应用密钥计算输入 token，或确认后发送一次 Claude 文本消息。' },
-    versionDescription: { en: 'Initial FastGPT release', 'zh-CN': '首个 FastGPT 版本' },
+    versionDescription: { en: 'Honor defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主默认值' },
     author: 'Ace Data Cloud', repoUrl: 'https://github.com/AceDataCloud/ClaudeFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/ClaudeFastGPT#quick-start', tags: ['productivity'], permission: []
   },
